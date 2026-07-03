@@ -4,33 +4,34 @@
 #include <stdexcept>
 
 namespace mtm {
-
-    template <typename T>
+    template<typename T>
     class SortedList {
         T value;
-        SortedList* next;
-        SortedList* prev;
+        SortedList *next;
+        SortedList *prev;
 
         class ConstIterator;
 
-        SortedList<T>& first() {
-            SortedList* curr;
-            while (prev != nullptr) {
-                curr = prev;
+        SortedList<T> &first() const {
+            SortedList *curr = this;
+            while (curr->prev != nullptr) {
+                curr = curr->prev;
             }
             return *curr;
         }
-        SortedList<T>& last() {
-            SortedList* curr;
-            while (next != nullptr) {
+
+        SortedList<T> &last() const {
+            SortedList *curr = this;
+            while (curr->next != nullptr) {
                 curr = next;
             }
             return *curr;
         }
-        void insert_node(const T& val) {
-            SortedList<T>* add = new SortedList();
+
+        void insert_node(const T &val) {
+            SortedList<T> *add = new SortedList();
             add->value = val;
-            SortedList<T>* curr = next;
+            SortedList<T> *curr = next;
             next = add;
             add->prev = this;
             if (curr != nullptr) {
@@ -39,7 +40,7 @@ namespace mtm {
             }
         }
 
-        public:
+    public:
         /**
          *
          * the class should support the following public interface:
@@ -64,12 +65,13 @@ namespace mtm {
          * 12. apply - returns a new list with elements that were modified by an operation
          */
         SortedList() {
-            value = new T();
+            value = T();
             next = nullptr;
             prev = nullptr;
         }
-        SortedList(const SortedList<T>& list) {
-            value = new T(list.value);
+
+        SortedList(const SortedList<T> &list) {
+            value = T(list.value);
             if (list.next != nullptr) {
                 next = new SortedList<T>(list.next);
                 next->prev = this;
@@ -77,38 +79,50 @@ namespace mtm {
                 next = nullptr;
             }
         }
-        SortedList<T>& operator=(const SortedList<T>& list) {
+
+        SortedList<T> &operator=(const SortedList<T> &list) {
+            if (this == &list) {
+                return *this;
+            }
             SortedList<T> temp(list);
             std::swap(temp, *this);
             return *this;
         }
+
         ~SortedList() {
             for (auto head: *this) {
-                delete head.value;
                 if (head.prev != nullptr) {
                     delete head.prev.prev;
                     delete head.prev.next;
                 }
             }
         }
-        void insert(const T& val) {
-            for (auto curr: *this) {
-                if (curr->curr->next == nullptr) {
-                    curr.insert_node(val);
+
+        void insert(const T &val) {
+            for (auto iter: *this) {
+                if (iter->curr->next == nullptr) {
+                    iter.insert_node(val);
                     return;
                 }
-                if (curr->curr->value == val) {
-                    if (curr->next->value != val) {
-                        curr.insert_node(val);
+                if (iter->curr->value > val) {
+                    iter.insert_node(val);
+                    return;
+                }
+                if (iter->curr->value == val) {
+                    if (iter->next->value != val) {
+                        iter.insert_node(val);
                     }
                 }
             }
         }
-        void remove(SortedList<T>::ConstIterator& node) {
+
+
+        void remove(SortedList<T>::ConstIterator &node) {
             *node->prev->next = *node->next;
             delete *node;
         }
-        int length() {
+
+        int length() const {
             int length = 0;
             for (auto head: *this) {
                 length++;
@@ -116,71 +130,94 @@ namespace mtm {
             return length;
         }
 
+        template<class condition>
+        SortedList<T> filter(const condition &cond) const {
+            SortedList<T> head;
+            for (auto iter: *this) {
+                if (cond((*iter)->value)) {
+                    head.insert(iter->value);
+                }
+            }
+            return head;
+        }
 
+        template<typename operation>
+        SortedList<T> apply(const operation op) const {
+            SortedList<T> head;
+            for (auto iter: *this) {
+                head.insert(iter->value.op);
+            }
+            return head;
+        }
 
-        ConstIterator& begin() {
+        ConstIterator begin() const {
             return ConstIterator(&first());
         }
-        ConstIterator& end() {
-            return ConstIterator(&last());
-        }
 
+        ConstIterator end() const {
+            SortedList last = last();
+            last->next = SortedList();
+            return ConstIterator(&last->next);
+        }
     };
 
-    template <class T>
+    template<class T>
     class SortedList<T>::ConstIterator {
-    /**
-     * the class should support the following public interface:
-     * if needed, use =default / =delete
-     *
-     * constructors and destructor:
-     * 1. a ctor(or ctors) your implementation needs
-     * 2. copy constructor
-     * 3. operator= - assignment operator
-     * 4. ~ConstIterator() - destructor
-     *
-     * operators:
-     * 5. operator* - returns the element the iterator points to
-     * 6. operator++ - advances the iterator to the next element
-     * 7. operator!= - returns true if the iterator points to a different element
-     *
-     */
-        const SortedList<T>* curr;
+        /**
+         * the class should support the following public interface:
+         * if needed, use =default / =delete
+         *
+         * constructors and destructor:
+         * 1. a ctor(or ctors) your implementation needs
+         * 2. copy constructor
+         * 3. operator= - assignment operator
+         * 4. ~ConstIterator() - destructor
+         *
+         * operators:
+         * 5. operator* - returns the element the iterator points to
+         * 6. operator++ - advances the iterator to the next element
+         * 7. operator!= - returns true if the iterator points to a different element
+         *
+         */
+        const SortedList<T> *curr;
         bool last;
-        public:
+
+    public:
         ConstIterator() {
             curr = nullptr;
             last = true;
         }
 
-        explicit ConstIterator(const SortedList<T>* list) {
+        explicit ConstIterator(const SortedList<T> *list) {
             curr = list;
-            if (curr != nullptr) {
-                last = false;
-            } else {
-                last = true;
-            }
+            last = (list->next == nullptr);
         }
-        ConstIterator(const SortedList<T>::ConstIterator& iter) {
-            curr = iter.curr;
-            last = iter.last;
+
+        ConstIterator(const SortedList<T>::ConstIterator &iter) {
+            curr = iter->curr;
+            last = iter->last;
         }
-        ~ConstIterator()=default;
-        const SortedList<T>& operator*() const {
+
+        ~ConstIterator() = default;
+
+        const SortedList<T> &operator*() const {
             return *curr;
         }
-        ConstIterator& operator++() {
-            curr = curr->next;
-            if (curr == nullptr) {
-                last = true;
+
+        const ConstIterator &operator++()  {
+            if (last) {
+                throw std::out_of_range("Cannot increment iterator");
             }
+            curr = curr->next;
             return *this;
         }
-        friend bool operator!=(const ConstIterator& iter, const ConstIterator& other);
+
+        friend bool operator!=(const ConstIterator &iter, const ConstIterator &other);
     };
-    template <class T>
-    bool operator!=(const typename SortedList<T>::ConstIterator& first, const typename SortedList<T>::ConstIterator& other) {
+
+    template<class T>
+    bool operator!=(const typename SortedList<T>::ConstIterator &first,
+                    const typename SortedList<T>::ConstIterator &other) {
         return other.curr->value != first.curr->value;
     }
 }
-
