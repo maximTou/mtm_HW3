@@ -2,6 +2,7 @@
 #pragma once
 
 #include "Task.h"
+#include "Person.h"
 
 /**
  * @brief Class managing tasks assigned to multiple persons.
@@ -12,16 +13,23 @@ private:
      * @brief Maximum number of persons the TaskManager can handle.
      */
     static const int MAX_PERSONS = 10;
+    Person* employees[MAX_PERSONS];
+    int employeeCount;
+    int TaskId;
+    int findPerson(const string& Name) const;
+
 
     // Note - Additional private fields and methods can be added if needed.
 
 public:
+
     /**
      * @brief Default constructor to create a TaskManager object.
      *
      * Note - you may add =default if needed.
      */
     TaskManager();
+    ~TaskManager();
 
     /**
      * @brief Deleted copy constructor to prevent copying of TaskManager objects.
