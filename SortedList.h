@@ -26,12 +26,15 @@ namespace mtm {
                 prev = head.prev;
                 value = head.value;
             }
+            ~node() {
+                delete value;
+            }
         };
 
         //head is the first node of the list
         //len is the absolute length of the list
         node head;
-        int len = 0;
+        int len = 1;
 
         void insert_node(const T* val, node &curr) {
             node *tmp = curr.next;
@@ -208,8 +211,9 @@ namespace mtm {
         }
 
 
-        void remove(ConstIterator &iter) {
+        void remove(ConstIterator iter) {
             iter.get_curr()->prev->next = iter.get_curr()->next;
+            iter.get_curr()->next->prev = iter.get_curr()->prev;
             iter.delete_curr_node();
             len--;
         }
