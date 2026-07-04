@@ -15,7 +15,8 @@ namespace mtm {
             node()=default;
 
             node(const T* val) {
-                value = val;
+                const T* n_val = new T(*val);
+                value = n_val;
                 next = nullptr;
                 prev = nullptr;
             }
@@ -86,7 +87,11 @@ namespace mtm {
                 indx = iter.indx;
                 curr = iter.curr;
             }
-
+            ConstIterator(SortedList<T> *list, const int indx, node* curr) {
+                this->s_list = list;
+                this->indx = indx;
+                this->curr = curr;
+            }
 
             ~ConstIterator() = default;
 
@@ -111,11 +116,20 @@ namespace mtm {
             node* get_curr() {
                 return curr;
             }
+            void set_list(SortedList<T>* list) {
+                s_list = list;
+            }
+            void set_list(SortedList<T>* list) const {
+                s_list = list;
+            }
             void delete_curr_node() {
                 delete curr;
             }
             const SortedList<T>* get_list() const{
                 return s_list;
+            }
+            bool operator!=(const ConstIterator &other) const{
+                return (indx != other.get_indx() || s_list != other.get_list());
             }
             bool operator!=(const ConstIterator &other) {
                 return (indx != other.get_indx() || s_list != other.get_list());
@@ -157,13 +171,13 @@ namespace mtm {
             len = list.len;
             head = node(list.head.value);
         }
-        //TODO: implement own swap
+
         SortedList<T> &operator=(const SortedList<T> &list) {
             if (this == &list) {
                 return *this;
             }
             SortedList<T> temp(list);
-            std::swap(temp, *this);
+            swap(temp, *this);
             return *this;
         }
 
@@ -234,20 +248,25 @@ namespace mtm {
         }
 
         ConstIterator end() {
-            ConstIterator iter = this->begin();
-            for (int i = 1; i < len; i++) {
-                ++iter;
-            }
+            ConstIterator iter;
+            iter.set_list(this);
             iter.set_indx(len);
             return iter;
         }
         ConstIterator end() const {
-            ConstIterator iter = this->begin();
-            for (int i = 1; i < len; i++) {
-                ++iter;
-            }
+            ConstIterator iter;
+            iter.set_list(this);
             iter.set_indx(len);
             return iter;
+        }
+
+        static void swap(SortedList<T> &a, SortedList<T> &b) {
+            int tmp = a.len;
+            a.len = b.len;
+            b.len = tmp;
+            node tmp_node = node(a.head);
+            a.head = node(b.head);
+            b.head = node(tmp_node);
         }
     };
 
