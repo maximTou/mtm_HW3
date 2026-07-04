@@ -23,9 +23,7 @@ namespace mtm {
 
             node(const node&) = delete;
             node& operator=(const node&) = delete;
-            ~node() {
-                delete value;
-            }
+
             ~node() {
                 delete value;
             }
