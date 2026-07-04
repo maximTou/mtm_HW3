@@ -1,0 +1,102 @@
+* commit 680feec76e2d09c4170b50535a35d02a546d62e0
+| Author: Idan Shababo <idan@example.com>
+| Date:   Sat Jul 4 22:19:09 2026 +0300
+| 
+|     fix
+| 
+|  SortedList.h | 4 +---
+|  1 file changed, 1 insertion(+), 3 deletions(-)
+| 
+* commit 2baaa5866fc82b23c0228364e9291016cea20d7f
+| Author: Idan Shababo <idan@example.com>
+| Date:   Sat Jul 4 22:00:15 2026 +0300
+| 
+|     passed tests version
+| 
+|  SortedList.h | 123 ++++++++++++++++++++++++++++++++-------------------------
+|  1 file changed, 69 insertions(+), 54 deletions(-)
+| 
+* commit efdc44ae57e0912564c3a6d0e66c7b4e21fdf664
+| Author: maxim <maxtoul67@gmail.com>
+| Date:   Sat Jul 4 20:57:46 2026 +0300
+| 
+|     even more 4.2 debugging
+| 
+|  SortedList.h | 8 ++++++--
+|  1 file changed, 6 insertions(+), 2 deletions(-)
+| 
+* commit 7303e340de0d0a85ee147793b132976cad16ad60
+| Author: maxim <maxtoul67@gmail.com>
+| Date:   Sat Jul 4 20:43:18 2026 +0300
+| 
+|     more 4.2 debugging
+| 
+|  SortedList.h | 43 +++++++++++++++++++++++++++++++------------
+|  1 file changed, 31 insertions(+), 12 deletions(-)
+| 
+* commit a11f00ab01eeba71d35d236ef704af3163bd6892
+| Author: maxim <maxtoul67@gmail.com>
+| Date:   Sat Jul 4 20:03:39 2026 +0300
+| 
+|     4.2 debugging
+| 
+|  SortedList.h | 300 +++++++++++++++++++++++++++++++--------------------------
+|  1 file changed, 166 insertions(+), 134 deletions(-)
+|   
+*   commit 995f905e65c286fb5fc283f8a9a6493190e2a322
+|\  Merge: f4657d5 beeaaff
+| | Author: maxim <maxtoul67@gmail.com>
+| | Date:   Fri Jul 3 22:26:25 2026 +0300
+| | 
+| |     Merge remote-tracking branch 'refs/remotes/mine/main'
+| | 
+| * commit beeaaff6c8a4af48d83d98acf506eec23168d5b0
+| | Author: Idan Shababo <idan@example.com>
+| | Date:   Fri Jul 3 17:42:52 2026 +0300
+| | 
+| |     Uplode taskManager
+| | 
+| |  TaskManager.cpp | 104 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+| |  TaskManager.h   |   8 ++++
+| |  2 files changed, 112 insertions(+)
+| | 
+* | commit f4657d54963f3b3f640f6c2be0b93d6c7ddc475a
+| | Author: maxim <maxtoul67@gmail.com>
+| | Date:   Fri Jul 3 22:25:01 2026 +0300
+| | 
+| |     finished 4.2 implementation (before debbuging)
+| | 
+| |  SortedList.h | 179 +++++++++++++++++++++++++++++++++----------------------
+| |  1 file changed, 108 insertions(+), 71 deletions(-)
+| | 
+* | commit 96f484b6e9d2c656cc6c88b8fdd481d17cf8b557
+|/  Author: maxim <maxtoul67@gmail.com>
+|   Date:   Fri Jul 3 15:28:50 2026 +0300
+|   
+|       Added most of 4.2 implementation without exeptions(to be added)
+|   
+|    SortedList.cpp |   3 ++
+|    SortedList.h   | 135 +++++++++++++++++++++++++++++++++++++++++++++++++++--
+|    2 files changed, 135 insertions(+), 3 deletions(-)
+| 
+* commit 64a99b755d6be0fffeb75022ff66192247347656
+  Author: kareemabogazala <109505740+kareemabogazala@users.noreply.github.com>
+  Date:   Fri Jun 19 08:39:15 2026 +0300
+  
+      Initial commit
+  
+   Person.cpp           |  51 +++++
+   Person.h             |  79 ++++++++
+   README.md            |   6 +
+   SortedList.h         |  57 ++++++
+   Task.cpp             |  86 ++++++++
+   Task.h               | 115 +++++++++++
+   TaskManager.h        |  75 +++++++
+   main.cpp             | 531 +++++++++++++++++++++++++++++++++++++++++++++++++
+   tests/test1.expected |   3 +
+   tests/test2.expected |   3 +
+   tests/test3.expected |  30 +++
+   tests/test4.expected |   3 +
+   tests/test5.expected |   3 +
+   tests/test6.expected |  15 ++
+   14 files changed, 1057 insertions(+)
