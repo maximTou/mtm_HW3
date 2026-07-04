@@ -12,7 +12,7 @@ namespace mtm {
             node *next;
             node *prev;
 
-            node()=default;
+            node() : value(nullptr), next(nullptr), prev(nullptr) {}
 
             node(const T* val) {
                 const T* n_val = new T(*val);
@@ -21,10 +21,10 @@ namespace mtm {
                 prev = nullptr;
             }
 
-            node(const node &head) {
-                next = head.next;
-                prev = head.prev;
-                value = head.value;
+            node(const node&) = delete;
+            node& operator=(const node&) = delete;
+            ~node() {
+                delete value;
             }
             ~node() {
                 delete value;
@@ -67,9 +67,8 @@ namespace mtm {
              */
             //index starts at 0(i.e. the first node is index 0)
             int indx = 0;
-            const SortedList<T> *s_list;
-            node *curr;
-
+            const SortedList<T> *s_list = nullptr;
+            node *curr = nullptr;
 
         public:
             ConstIterator() = default;
@@ -77,12 +76,12 @@ namespace mtm {
             ConstIterator(SortedList<T> *list) {
                 this->s_list = list;
                 indx = 0;
-                curr = &(list->head);
+                curr = list->head.next;
             }
             ConstIterator(const SortedList<T> *list) {
                 this->s_list = list;
                 indx = 0;
-                curr = &(list->head);
+                curr = const_cast<node*>(list->head.next);
             }
 
             ConstIterator(const ConstIterator &iter) {
@@ -99,6 +98,9 @@ namespace mtm {
             ~ConstIterator() = default;
 
             const T &operator*() const {
+                if (curr == nullptr) {
+                    throw std::out_of_range("Iterator out of range");
+                }
                 return *(curr->value);
             }
 
@@ -116,13 +118,10 @@ namespace mtm {
             int get_indx() const {
                 return indx;
             }
-            node* get_curr() {
+            node* get_curr() const{
                 return curr;
             }
-            void set_list(SortedList<T>* list) {
-                s_list = list;
-            }
-            void set_list(SortedList<T>* list) const {
+            void set_list(const SortedList<T>* list) {
                 s_list = list;
             }
             void delete_curr_node() {
@@ -165,14 +164,24 @@ namespace mtm {
          */
 
 
-        SortedList() {
-            len = 0;
-            head = node();
-        }
+        SortedList() : len(0) {}
 
-        SortedList(const SortedList<T> &list) {
-            len = list.len;
-            head = node(list.head.value);
+        SortedList(const SortedList<T> &list) : len(0) {
+            try {
+                for (ConstIterator iter = list.begin(); iter != list.end(); ++iter) {
+                    insert(*iter);
+                }
+            } catch (...) {
+                node* current = head.next;
+                while (current != nullptr) {
+                    node* next_node = current->next;
+                    delete current;
+                    current = next_node;
+                }
+                head.next = nullptr;
+                len = 0;
+                throw;
+            }
         }
 
         SortedList<T> &operator=(const SortedList<T> &list) {
@@ -185,35 +194,33 @@ namespace mtm {
         }
 
         ~SortedList() {
-            ConstIterator iter = this->begin();
-            ++iter;
-            node *current;
-            while (iter != this->end()) {
-                current = iter.get_curr();
-                ++iter;
+            node* current = head.next;
+            while (current != nullptr) {
+                node* next_node = current->next;
                 delete current;
+                current = next_node;
             }
         }
 
         void insert(const T &val) {
-            for (ConstIterator iter = this->begin(); iter != this->end(); ++iter) {
-                if (iter.get_indx() == len - 1) {
-                    insert_node(&val, *(iter.get_curr()));
-                    len++;
-                    return;
-                }
-                if (*iter > val) {
-                    insert_node(&val, *(iter.get_curr()));
-                    len++;
-                    return;
-                }
+            node* curr_node = &head;
+            while (curr_node->next != nullptr && !(val > *(curr_node->next->value))) {
+                curr_node = curr_node->next;
             }
+
+            insert_node(&val, *curr_node);
+            len++;
         }
 
 
         void remove(ConstIterator iter) {
-            iter.get_curr()->prev->next = iter.get_curr()->next;
-            iter.get_curr()->next->prev = iter.get_curr()->prev;
+            node* curr_node = iter.get_curr();
+            if (curr_node == nullptr) return;
+
+            curr_node->prev->next = curr_node->next;
+            if (curr_node->next != nullptr) {
+                curr_node->next->prev = curr_node->prev;
+            }
             iter.delete_curr_node();
             len--;
         }
@@ -223,23 +230,23 @@ namespace mtm {
         }
 
         template<class condition>
-        SortedList<T> &filter(const condition &cond) const {
-            auto* new_head = new SortedList<T>();
+        SortedList<T> filter(const condition &cond) const {
+            SortedList<T> new_list;
             for (ConstIterator iter = this->begin(); iter != this->end(); ++iter) {
                 if (cond(*iter)) {
-                    (*new_head).insert(*iter);
+                    new_list.insert(*iter);
                 }
             }
-            return *new_head;
+            return new_list;
         }
 
         template<typename operation>
-        SortedList<T> &apply(const operation op) const {
-            auto* new_head = new SortedList();
+        SortedList<T> apply(const operation op) const {
+            SortedList<T> new_list;
             for (ConstIterator iter = this->begin(); iter != this->end(); ++iter) {
-                (*new_head).insert(op(*iter));
+                new_list.insert(op(*iter));
             }
-            return *new_head;
+            return new_list;
         }
 
         ConstIterator begin() {
@@ -265,12 +272,20 @@ namespace mtm {
         }
 
         static void swap(SortedList<T> &a, SortedList<T> &b) {
-            int tmp = a.len;
+            int tmp_len = a.len;
             a.len = b.len;
-            b.len = tmp;
-            node tmp_node = node(a.head);
-            a.head = node(b.head);
-            b.head = node(tmp_node);
+            b.len = tmp_len;
+
+            node* tmp_next = a.head.next;
+            a.head.next = b.head.next;
+            b.head.next = tmp_next;
+
+            if (a.head.next != nullptr) {
+                a.head.next->prev = &(a.head);
+            }
+            if (b.head.next != nullptr) {
+                b.head.next->prev = &(b.head);
+            }
         }
     };
 
